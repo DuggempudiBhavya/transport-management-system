@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Vignan Transport</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</head>
+
+<body class="dashboard-body">
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <span class="logo-icon">🚌</span>
+                <div class="logo-text">
+                    <h1>Vignan</h1>
+                    <small>Transport System</small>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="javascript:void(0)" onclick="showSection('dashboardSection')" id="nav-dashboard"
+                        class="nav-link active">Dashboard</a></li>
+                <li><a href="javascript:void(0)" onclick="showSection('routesSection')" id="nav-routes"
+                        class="nav-link">Routes</a></li>
+                <li><a href="javascript:void(0)" onclick="showSection('profileSection')" id="nav-profile"
+                        class="nav-link">Profile</a></li>
+                <li><a href="javascript:void(0)" onclick="showSection('complaintsSection')" id="nav-complaints"
+                        class="nav-link">Complaints</a></li>
+                <li><a href="{{ url_for('logout') }}" class="logout-link">Logout</a></li>
+            </ul>
+            <div class="nav-toggle" onclick="toggleNav()">☰</div>
+        </div>
+    </nav>
+
+    <div class="main-content">
+
+        <!-- DASHBOARD SECTION -->
+        <div id="dashboardSection" class="content-section active">
+            <header class="welcome-header">
+                <div class="welcome-text">
+                    <h2>Welcome back, <span class="user-highlight">{{ user['name'] }}</span>! 👋</h2>
+                    <p>Track your bus, manage routes, and view fuel analytics in one place.</p>
+                </div>
+                <div class="user-quick-info">
+                    <div class="info-item">
+                        <span class="info-label">Current Route</span>
+                        <span class="info-value">{{ user['route'] }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Bus Pass Status</span>
+                        <span class="info-value badge">Active</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-grid">
+                <!-- STATS CARDS -->
+                <div class="stats-group">
+                    <div class="stat-card glass-card">
+                        <p class="stat-label">Total Buses</p>
+                        <p class="stat-value">25</p>
+                        <p class="stat-footer">↑ 2 from last month</p>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <p class="stat-label">Daily Riders</p>
+                        <p class="stat-value">1,240+</p>
+                        <p class="stat-footer">Average daily</p>
+                    </div>
+                </div>
+
+                <!-- FUEL COST SECTION -->
+                <section class="card glass-card fuel-section-full">
+                    <div class="card-header">
+                        <h3>Fuel Cost Analytics</h3>
+                        <div class="header-actions">
+                            <span id="totalFuelText" class="total-summary">Total Monthly: ₹0</span>
+                            <button onclick="loadFuelCost()" class="secondary-btn small">Refresh</button>
+                        </div>
+                    </div>
+                    <div id="fuelCardsGrid" class="fuel-cards-grid">
+                        <p class="placeholder-text">Click refresh to load fuel analytics.</p>
+                    </div>
+                </section>
+
+                <!-- TRACKING SECTION -->
+                <section class="card glass-card tracking-card">
+                    <h3>Live Bus Tracking</h3>
+                    <div class="tracking-controls">
+                        <select id="busSelect">
+                            <option value="VU-01">VU-01 (Guntur)</option>
+                            <option value="VU-02">VU-02 (Tenali)</option>
+                            <option value="VU-03">VU-03 (Chilakaluripet)</option>
+                            <option value="VU-04">VU-04 (Mangalagiri)</option>
+                            <option value="VU-05">VU-05 (Amaravati)</option>
+                        </select>
+                        <button onclick="openTracking()" class="primary-btn">Track Now</button>
+                    </div>
+                    <div class="tracking-display">
+                        <p id="gpsOutput">Select a bus and click Track Now to see live location.</p>
+                    </div>
+                </section>
+
+                <!-- AI ASSISTANT SECTION -->
+                <section class="card glass-card assistant-card-full">
+                    <div class="card-header">
+                        <h3>AI Transport Assistant</h3>
+                    </div>
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="msg bot">
+                            <p>Hello! I'm your Vignan Transport assistant. Ask me about bus routes, fuel costs, or
+                                tracking!</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <select id="language" class="lang-select">
+                            <option value="en-IN">EN</option>
+                            <option value="te-IN">TE</option>
+                        </select>
+                        <input type="text" id="chatInput" placeholder="Type your question...">
+                        <button onclick="startAssistant()" class="icon-btn voice">🎤</button>
+                        <button onclick="sendChat()" class="icon-btn send">➤</button>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ROUTES SECTION -->
+        <div id="routesSection" class="content-section">
+            <header class="section-header">
+                <h2>Bus Routes & Search</h2>
+                <p>Find detailed information about every bus route and stop in our system.</p>
+            </header>
+            <section class="card glass-card">
+                <h3>Search Bus Details</h3>
+                <p class="section-desc">Search by Bus Number, Route, or Stop name.</p>
+                <div class="search-input-wrapper">
+                    <input type="text" id="busQuery" placeholder="e.g. VU-01 or Guntur">
+                    <button onclick="searchBus()" class="primary-btn">Search</button>
+                </div>
+                <div id="result" class="search-results"></div>
+            </section>
+        </div>
+
+        <!-- PROFILE SECTION -->
+        <div id="profileSection" class="content-section">
+            <header class="section-header">
+                <h2>User Profile</h2>
+                <p>Manage your account details and bus pass information.</p>
+            </header>
+            <div class="profile-grid">
+                <div class="card glass-card profile-info-card">
+                    <h3>Personal Details</h3>
+                    <div class="profile-details">
+                        <div class="detail-item"><strong>Name:</strong> <span>{{ user['name'] }}</span></div>
+                        <div class="detail-item"><strong>Email:</strong> <span>{{ user['email'] }}</span></div>
+                        <div class="detail-item"><strong>Reg No:</strong> <span>{{ user['regno'] }}</span></div>
+                        <div class="detail-item"><strong>Year/Branch:</strong> <span>{{ user['year'] }} - {{
+                                user['branch'] }}</span></div>
+                    </div>
+                </div>
+                <div class="card glass-card bus-pass-card">
+                    <h3>Bus Pass Information</h3>
+                    <div class="pass-info">
+                        <div class="pass-status">Status: <span class="badge">Active</span></div>
+                        <div class="detail-item"><strong>Pass ID:</strong> <span>{{ user['buspass'] }}</span></div>
+                        <div class="detail-item"><strong>Current Route:</strong> <span>{{ user['route'] }}</span></div>
+                        <div class="detail-item"><strong>Pickup Point:</strong> <span>{{ user['stop'] }}</span></div>
+                        <button class="secondary-btn" onclick="alert('Digital pass feature coming soon!')">View Digital
+                            Pass</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPLAINTS SECTION -->
+        <div id="complaintsSection" class="content-section">
+            <header class="section-header">
+                <h2>Grievances & Complaints</h2>
+                <p>Report issues regarding bus delay, cleanliness, or driver behavior.</p>
+            </header>
+            <section class="card glass-card complaints-form">
+                <h3>Submit a Complaint</h3>
+                <form onsubmit="event.preventDefault(); alert('Complaint submitted successfully!'); this.reset();">
+                    <label>Issue Type</label>
+                    <select required>
+                        <option value="">Select Category</option>
+                        <option value="delay">Bus Delay</option>
+                        <option value="cleanliness">Cleanliness</option>
+                        <option value="driver">Driver/Staff Behavior</option>
+                        <option value="app">App/Technical Issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <label>Bus Number (Optional)</label>
+                    <input type="text" placeholder="e.g. VU-01">
+                    <label>Description</label>
+                    <textarea placeholder="Describe your issue in detail..." required
+                        style="width:100%; height:150px; padding:15px; border-radius:12px; border:1px solid #ddd; margin-bottom:20px; font-family:inherit;"></textarea>
+                    <button type="submit" class="auth-button" style="margin-top:0;">Submit Complaint</button>
+                </form>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash-toast {{ category }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <script>
+        // Safely ensure sections switch without page reload
+        function showSection(sectionId) {
+            // Hide all sections
+            var sections = document.querySelectorAll('.content-section');
+            for (var i = 0; i < sections.length; i++) {
+                sections[i].style.display = 'none';
+                sections[i].classList.remove('active');
+            }
+
+            // Show selected section
+            var target = document.getElementById(sectionId);
+            if (target) {
+                target.style.display = 'block';
+                target.classList.add('active');
+            }
+
+            // Highlight active tab
+            var links = document.querySelectorAll('.nav-link');
+            for (var j = 0; j < links.length; j++) {
+                links[j].classList.remove('active');
+            }
+
+            var navId = 'nav-' + sectionId.replace('Section', '').toLowerCase();
+            var activeLink = document.getElementById(navId);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        }
+    </script>
+</body>
+
+</html>

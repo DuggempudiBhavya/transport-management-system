@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - Vignan Transport</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</head>
+<body class="login-page">
+
+    <div class="login-container">
+        <div class="glass-card">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h3 style="margin:0; color:#f39c12;">Vignan University</h3>
+                <small>Transport Management System</small>
+            </div>
+
+            <h2>Create Account</h2>
+
+            <form action="/register" method="post" autocomplete="off">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="Enter your full name" required>
+
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+
+                <label>Registration Number</label>
+                <input type="text" name="regno" placeholder="Enter your registration number" required>
+
+                <label>Year</label>
+                <select name="year" required>
+                    <option value="">Select Year</option>
+                    <option value="I">I (1st Year)</option>
+                    <option value="II">II (2nd Year)</option>
+                    <option value="III">III (3rd Year)</option>
+                    <option value="IV">IV (4th Year)</option>
+                </select>
+
+                <label>Branch</label>
+                <select name="branch" required>
+                    <option value="">Select Branch</option>
+                    <option value="CSE">Computer Science & Engineering</option>
+                    <option value="CSE-AIML">CSE (AI & ML)</option>
+                    <option value="CSE-Cyber">CSE (Cyber Security)</option>
+                    <option value="CSE-DS">CSE (Data Science)</option>
+                    <option value="ECE">Electronics & Communication Engineering</option>
+                    <option value="EEE">Electrical & Electronics Engineering</option>
+                    <option value="ME">Mechanical Engineering</option>
+                    <option value="BT">Biotechnology</option>
+                    <option value="Civil">Civil Engineering</option>
+                    <option value="IT">Information Technology</option>
+                </select>
+
+                <label>Bus Pass Number</label>
+                <input type="text" name="buspass" placeholder="Enter your bus pass number" required>
+
+                <label>Route</label>
+                <input type="text" name="route" placeholder="Enter your route" required>
+
+                <label>Stop</label>
+                <input type="text" name="stop" placeholder="Enter your stop name" required>
+
+                <label>Password</label>
+                <div class="password-wrapper">
+                    <input type="password" id="registerPassword" name="password" placeholder="Create password" required>
+                    <span class="toggle-eye" onclick="togglePassword('registerPassword')">👁</span>
+                </div>
+
+                <button type="submit" class="auth-button">Sign Up</button>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <p class="flash-message {{ category }}">{{ message }}</p>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+            </form>
+
+            <p class="signup-link">
+                Already have an account? <a href="/">Login</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Bus Tracking</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 { color: #333; }
+        #road {
+            width: 90%;
+            height: 50px;
+            background-color: #333;
+            position: relative;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        #bus {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 30px;
+        }
+        .controls {
+            margin-top: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            background-color: #f39c12;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Vignan University - Live Bus Tracking</h1>
+    <p>Tracking Bus: {{ bus.bus_number }} ({{ bus.route }})</p>
+
+    <div id="road">
+        <div id="bus">🚌</div>
+    </div>
+
+    <div class="controls">
+        <a href="/dashboard" class="btn">Back to Dashboard</a>
+    </div>
+
+    <script>
+        window.onload = function() {
+            var bus = document.getElementById("bus");
+            var road = document.getElementById("road");
+            var position = 0;
+
+            function moveBus() {
+                position += 10; // increase position
+                
+                var roadWidth = road.offsetWidth;
+
+                // reset when reaches end
+                if (position > roadWidth) {
+                    position = 0;
+                }
+
+                bus.style.left = position + "px";
+            }
+
+            // run moveBus using setInterval every 1 second
+            setInterval(moveBus, 1000);
+        }
+    </script>
+
+</body>
+</html>
